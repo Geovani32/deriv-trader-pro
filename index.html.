@@ -1,1 +1,231 @@
 
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DERIV TRADER PRO V1</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#07111f;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#101e32;
+ padding:20px;
+ text-align:center;
+ border-bottom:2px solid #00d6a3;
+}
+header h1{color:#00d6a3;margin:0;font-size:25px}
+header p{color:#aab8ca;font-size:12px}
+.container{padding:15px;max-width:850px;margin:auto}
+.card{
+ background:#132238;
+ padding:16px;
+ border-radius:12px;
+ margin-bottom:15px;
+ border:1px solid #263b56;
+}
+h2{font-size:17px;color:#00d6a3;margin-top:0}
+button{
+ background:#00c995;
+ color:#06151c;
+ border:0;
+ border-radius:8px;
+ padding:12px 18px;
+ font-weight:bold;
+ cursor:pointer;
+}
+button.stop{background:#ff5964;color:white}
+input{
+ width:100%;
+ padding:12px;
+ border-radius:7px;
+ border:1px solid #456078;
+ background:#09182a;
+ color:white;
+ margin:8px 0;
+}
+.status{color:#ffbd59;font-weight:bold}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(5,1fr);
+ gap:8px;
+}
+.digit{
+ background:#203751;
+ padding:13px 3px;
+ border-radius:8px;
+ text-align:center;
+}
+.digit strong{display:block;font-size:22px;color:#00d6a3}
+.digit small{font-size:11px;color:#bdc9d7}
+.signal{
+ font-size:24px;
+ font-weight:bold;
+ text-align:center;
+ color:#00d6a3;
+ padding:15px;
+}
+#history{font-size:13px;line-height:1.9}
+footer{text-align:center;padding:20px;color:#8295aa;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>DERIV TRADER PRO V1</h1>
+<p>SISTEMA INTELIGENTE DE ANÁLISE DE TICKS</p>
+</header>
+
+<div class="container">
+
+<div class="card">
+<h2>1. Ligação à Deriv</h2>
+<input id="token" type="password" placeholder="Token API da Deriv (opcional)">
+<button onclick="connect()">CONECTAR</button>
+<button class="stop" onclick="disconnect()">DESCONECTAR</button>
+<p class="status" id="status">Desconectado</p>
+</div>
+
+<div class="card">
+<h2>2. Monitorização do mercado</h2>
+<p>Mercado:</p>
+<select id="market" style="width:100%;padding:12px;background:#09182a;color:white;border-radius:7px">
+<option value="R_100">Volatility 100 Index</option>
+<option value="R_75">Volatility 75 Index</option>
+<option value="R_50">Volatility 50 Index</option>
+<option value="R_25">Volatility 25 Index</option>
+<option value="R_10">Volatility 10 Index</option>
+</select>
+<p>Último preço:</p>
+<div class="signal" id="price">---</div>
+<p>Último dígito:</p>
+<div class="signal" id="lastDigit">---</div>
+</div>
+
+<div class="card">
+<h2>3. Frequência dos dígitos</h2>
+<div class="grid" id="digits"></div>
+<p id="total">Total de ticks: 0</p>
+</div>
+
+<div class="card">
+<h2>4. Análise estatística</h2>
+<div class="signal" id="prediction">Aguardando dados...</div>
+<p id="analysis">Ligue o sistema para começar a análise.</p>
+</div>
+
+<div class="card">
+<h2>5. Histórico de ticks</h2>
+<div id="history">Nenhum tick recebido.</div>
+<button onclick="clearHistory()">LIMPAR HISTÓRICO</button>
+</div>
+
+<div class="card">
+<h2>6. Informação importante</h2>
+<p>Os sinais são análises estatísticas dos dados recebidos. Não garantem resultados futuros nem lucros. Faça operações com responsabilidade.</p>
+</div>
+
+</div>
+
+<footer>DERIV TRADER PRO V1 | Versão 1.0</footer>
+
+<script>
+let ws=null;
+let counts=Array(10).fill(0);
+let total=0;
+let history=[];
+let active=false;
+
+function render(){
+ let html='';
+ for(let i=0;i<10;i++){
+  let pct=total?(counts[i]/total*100).toFixed(1):0;
+  html+=`<div class="digit"><strong>${i}</strong><small>${counts[i]} (${pct}%)</small></div>`;
+ }
+ document.getElementById('digits').innerHTML=html;
+ document.getElementById('total').innerText='Total de ticks: '+total;
+}
+
+function analyze(){
+ if(total<10){
+  document.getElementById('prediction').innerText='A recolher dados...';
+  document.getElementById('analysis').innerText='São necessários mais ticks para uma análise estatística.';
+  return;
+ }
+ let min=Math.min(...counts);
+ let max=Math.max(...counts);
+ let frequent=counts.indexOf(max);
+ let rare=counts.indexOf(min);
+ document.getElementById('prediction').innerText='Mais frequente: '+frequent;
+ document.getElementById('analysis').innerText=
+ 'Dígito mais frequente: '+frequent+
+ ' ('+(max/total*100).toFixed(1)+'%). Dígito menos frequente: '+
+ rare+' ('+(min/total*100).toFixed(1)+'%). Frequências históricas, sem garantia de repetição.';
+}
+
+function connect(){
+ if(active)return;
+ let market=document.getElementById('market').value;
+ let token=document.getElementById('token').value.trim();
+ ws=new WebSocket('wss://ws.derivws.com/websockets/v3?app_id=1089');
+ ws.onopen=()=>{
+  active=true;
+  document.getElementById('status').innerText='Ligado à Deriv';
+  if(token)ws.send(JSON.stringify({authorize:token}));
+  ws.send(JSON.stringify({
+   ticks:market,
+   subscribe:1
+  }));
+ };
+ ws.onmessage=(event)=>{
+  let data=JSON.parse(event.data);
+  if(data.tick){
+   let price=data.tick.quote;
+   let digit=Number(String(price).replace('.','').slice(-1));
+   document.getElementById('price').innerText=price;
+   document.getElementById('lastDigit').innerText=digit;
+   counts[digit]++;
+   total++;
+   history.unshift(digit+' | '+price);
+   history=history.slice(0,30);
+   document.getElementById('history').innerHTML=history.join('<br>');
+   render();
+   analyze();
+  }
+  if(data.error){
+   document.getElementById('status').innerText='Erro: '+data.error.message;
+  }
+ };
+ ws.onerror=()=>{
+  document.getElementById('status').innerText='Erro na ligação';
+ };
+ ws.onclose=()=>{
+  active=false;
+  document.getElementById('status').innerText='Desconectado';
+ };
+}
+
+function disconnect(){
+ if(ws)ws.close();
+ active=false;
+ document.getElementById('status').innerText='Desconectado';
+}
+
+function clearHistory(){
+ counts=Array(10).fill(0);
+ total=0;
+ history=[];
+ render();
+ analyze();
+ document.getElementById('history').innerText='Histórico limpo.';
+}
+render();
+</script>
+</body>
+</html>
+
