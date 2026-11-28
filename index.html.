@@ -1,231 +1,52 @@
-
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DERIV TRADER PRO V1</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>DERIV TRADER PRO V1.1</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;
- background:#07111f;
- color:white;
- font-family:Arial,sans-serif;
-}
-header{
- background:#101e32;
- padding:20px;
- text-align:center;
- border-bottom:2px solid #00d6a3;
-}
-header h1{color:#00d6a3;margin:0;font-size:25px}
-header p{color:#aab8ca;font-size:12px}
-.container{padding:15px;max-width:850px;margin:auto}
-.card{
- background:#132238;
- padding:16px;
- border-radius:12px;
- margin-bottom:15px;
- border:1px solid #263b56;
-}
-h2{font-size:17px;color:#00d6a3;margin-top:0}
-button{
- background:#00c995;
- color:#06151c;
- border:0;
- border-radius:8px;
- padding:12px 18px;
- font-weight:bold;
- cursor:pointer;
-}
-button.stop{background:#ff5964;color:white}
-input{
- width:100%;
- padding:12px;
- border-radius:7px;
- border:1px solid #456078;
- background:#09182a;
- color:white;
- margin:8px 0;
-}
-.status{color:#ffbd59;font-weight:bold}
-.grid{
- display:grid;
- grid-template-columns:repeat(5,1fr);
- gap:8px;
-}
-.digit{
- background:#203751;
- padding:13px 3px;
- border-radius:8px;
- text-align:center;
-}
-.digit strong{display:block;font-size:22px;color:#00d6a3}
-.digit small{font-size:11px;color:#bdc9d7}
-.signal{
- font-size:24px;
- font-weight:bold;
- text-align:center;
- color:#00d6a3;
- padding:15px;
-}
-#history{font-size:13px;line-height:1.9}
-footer{text-align:center;padding:20px;color:#8295aa;font-size:12px}
-</style>
-</head>
-<body>
-
-<header>
-<h1>DERIV TRADER PRO V1</h1>
-<p>SISTEMA INTELIGENTE DE ANÁLISE DE TICKS</p>
-</header>
-
-<div class="container">
-
-<div class="card">
-<h2>1. Ligação à Deriv</h2>
-<input id="token" type="password" placeholder="Token API da Deriv (opcional)">
-<button onclick="connect()">CONECTAR</button>
-<button class="stop" onclick="disconnect()">DESCONECTAR</button>
-<p class="status" id="status">Desconectado</p>
-</div>
-
-<div class="card">
-<h2>2. Monitorização do mercado</h2>
-<p>Mercado:</p>
-<select id="market" style="width:100%;padding:12px;background:#09182a;color:white;border-radius:7px">
-<option value="R_100">Volatility 100 Index</option>
-<option value="R_75">Volatility 75 Index</option>
-<option value="R_50">Volatility 50 Index</option>
-<option value="R_25">Volatility 25 Index</option>
-<option value="R_10">Volatility 10 Index</option>
-</select>
-<p>Último preço:</p>
-<div class="signal" id="price">---</div>
-<p>Último dígito:</p>
-<div class="signal" id="lastDigit">---</div>
-</div>
-
-<div class="card">
-<h2>3. Frequência dos dígitos</h2>
-<div class="grid" id="digits"></div>
-<p id="total">Total de ticks: 0</p>
-</div>
-
-<div class="card">
-<h2>4. Análise estatística</h2>
-<div class="signal" id="prediction">Aguardando dados...</div>
-<p id="analysis">Ligue o sistema para começar a análise.</p>
-</div>
-
-<div class="card">
-<h2>5. Histórico de ticks</h2>
-<div id="history">Nenhum tick recebido.</div>
-<button onclick="clearHistory()">LIMPAR HISTÓRICO</button>
-</div>
-
-<div class="card">
-<h2>6. Informação importante</h2>
-<p>Os sinais são análises estatísticas dos dados recebidos. Não garantem resultados futuros nem lucros. Faça operações com responsabilidade.</p>
-</div>
-
-</div>
-
-<footer>DERIV TRADER PRO V1 | Versão 1.0</footer>
-
+:root{--bg:#090d18;--panel:#121c2b;--panel2:#0c1421;--gold:#e9bd61;--muted:#91a0b8;--line:#29374d;--green:#39d6a0;--red:#ff7180}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#273653 0,#090d18 55%);color:#f5f7fb;font-family:system-ui,-apple-system,Segoe UI,sans-serif}.wrap{max-width:1080px;margin:auto;padding:20px 15px 38px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px}.brand{display:flex;gap:11px;align-items:center}.logo{width:45px;height:45px;border-radius:14px;background:linear-gradient(145deg,#ffe7aa,#b47a2d);display:grid;place-items:center;color:#17130b;font-size:23px;font-weight:900}h1{font-size:17px;letter-spacing:1.5px;margin:0}.sub{font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:4px}.pill{border:1px solid #42506a;background:#131e30;color:#c0cce0;border-radius:30px;padding:8px 11px;font-size:11px}.pill.live{border-color:#28654f;color:#8ce8c2;background:#10261f}
+.hero{padding:22px;border:1px solid #5b4a2c;border-radius:20px;background:linear-gradient(115deg,#1b2638,#171c28 65%,#292216);margin-bottom:15px}.eyebrow{font-size:10px;color:var(--gold);letter-spacing:2px;font-weight:800}.hero h2{font-size:clamp(24px,5vw,34px);margin:8px 0}.hero p{font-size:13px;color:#b3bfd0;line-height:1.5;margin:0}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:15px}.card{background:linear-gradient(150deg,#152033,#101725);border:1px solid var(--line);border-radius:17px;padding:17px;min-width:0}.card h3{font-size:14px;margin:0 0 14px}.muted{font-size:11px;color:var(--muted)}
+.field label{display:block;color:#aebbd0;font-size:11px;margin-bottom:7px}.field select{width:100%;background:#0b1320;color:#fff;border:1px solid #33425b;border-radius:10px;padding:12px;font-size:13px}
+.actions{display:flex;gap:9px;margin-top:13px}button{border:0;border-radius:10px;padding:12px 15px;font-weight:800;cursor:pointer}.primary{background:linear-gradient(135deg,#ffe4a0,#c18b3d);color:#17130b;flex:1}.secondary{background:#243148;color:#e2e9f4;border:1px solid #3a4b66}.primary:disabled,.secondary:disabled{opacity:.5;cursor:not-allowed}
+.connection{display:flex;align-items:center;gap:8px;padding:11px 12px;background:#0b1421;border:1px solid #2a3a50;border-radius:11px;margin:12px 0;font-size:12px;color:#aebbd0}.dot{width:8px;height:8px;border-radius:50%;background:#8793a6}.dot.on{background:var(--green);box-shadow:0 0 10px #39d6a077}.quote{background:#0a1320;border:1px solid #2c3c53;border-radius:13px;padding:16px;margin-top:12px}.quote .big{font-size:29px;font-weight:800;color:var(--gold)}.quote .small{font-size:11px;color:var(--muted);margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:15px}.stat{background:#0a1320;border:1px solid #29384e;border-radius:11px;padding:11px}.stat b{display:block;font-size:21px;color:#ffe0a0}.stat span{font-size:9px;color:var(--muted)}
+.digits{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}.digit{background:#0a1320;border:1px solid #29384e;border-radius:8px;text-align:center;padding:8px 0 6px}.digit b{font-size:13px}.digit small{display:block;font-size:9px;color:var(--muted)}.bar{height:3px;background:#29384e;border-radius:5px;margin:5px 4px 0;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#a9782e,#f3d18a)}
+.history{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.chip{background:#202c40;border:1px solid #36465f;border-radius:7px;padding:6px 9px;font-size:12px;font-weight:700}
+.notice{margin-top:14px;padding:11px 13px;border-left:3px solid var(--gold);background:#171f2c;border-radius:0 9px 9px 0;color:#aebbd0;font-size:10px;line-height:1.5}footer{text-align:center;color:#66758d;font-size:10px;margin-top:20px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.hero{padding:18px}.digits{gap:3px}.digit{padding:7px 0 5px}.actions button{padding:11px 10px}}
+</style></head>
+<body><main class="wrap">
+<header><div class="brand"><div class="logo">D</div><div><h1>DERIV TRADER PRO</h1><div class="sub">LIVE MARKET ANALYSER · V1.1</div></div></div><span class="pill" id="badge">● DESLIGADO</span></header>
+<section class="hero"><div class="eyebrow">PAINEL DE MERCADO</div><h2>Dados reais. Análise clara.</h2><p>Recebe ticks públicos em tempo real da Deriv e acompanha a frequência dos últimos dígitos. Sem acesso à conta e sem executar operações.</p></section>
+<div class="grid">
+<section class="card"><h3>◈ Ligação ao mercado</h3>
+<div class="field"><label for="symbol">Escolhe o mercado</label><select id="symbol"><option value="R_100">Volatility 100 Index</option><option value="R_75">Volatility 75 Index</option><option value="R_50">Volatility 50 Index</option><option value="R_25">Volatility 25 Index</option><option value="R_10">Volatility 10 Index</option><option value="1HZ100V">Volatility 100 (1s) Index</option><option value="1HZ75V">Volatility 75 (1s) Index</option></select></div>
+<div class="actions"><button class="primary" id="connect">CONECTAR DADOS</button><button class="secondary" id="stop" disabled>PARAR</button></div>
+<div class="connection"><span class="dot" id="dot"></span><span id="status">A ligação ainda não foi iniciada.</span></div>
+<div class="quote"><div class="muted">ÚLTIMA COTAÇÃO RECEBIDA</div><div class="big" id="quote">—</div><div class="small" id="time">A aguardar dados da Deriv</div></div>
+<div class="notice">A ligação usa o canal público de dados de mercado. Não introduzas aqui palavras-passe, tokens ou dados bancários. A disponibilidade depende da ligação à internet e do serviço da Deriv.</div>
+</section>
+<section class="card"><h3>◈ Análise dos dígitos recebidos</h3>
+<div class="stats"><div class="stat"><b id="total">0</b><span>TICKS RECEBIDOS</span></div><div class="stat"><b id="top">—</b><span>MAIS FREQUENTE</span></div><div class="stat"><b id="last">—</b><span>ÚLTIMO DÍGITO</span></div></div>
+<div class="muted" style="margin-bottom:9px">Frequência na sessão atual</div><div class="digits" id="digits"></div>
+<div class="muted" style="margin-top:17px">Últimos 20 dígitos</div><div class="history" id="history"><span class="muted">Ainda sem ticks.</span></div>
+</section></div><footer>DERIV TRADER PRO · Ferramenta independente de análise estatística</footer></main>
 <script>
-let ws=null;
-let counts=Array(10).fill(0);
-let total=0;
-let history=[];
-let active=false;
-
-function render(){
- let html='';
- for(let i=0;i<10;i++){
-  let pct=total?(counts[i]/total*100).toFixed(1):0;
-  html+=`<div class="digit"><strong>${i}</strong><small>${counts[i]} (${pct}%)</small></div>`;
- }
- document.getElementById('digits').innerHTML=html;
- document.getElementById('total').innerText='Total de ticks: '+total;
-}
-
-function analyze(){
- if(total<10){
-  document.getElementById('prediction').innerText='A recolher dados...';
-  document.getElementById('analysis').innerText='São necessários mais ticks para uma análise estatística.';
-  return;
- }
- let min=Math.min(...counts);
- let max=Math.max(...counts);
- let frequent=counts.indexOf(max);
- let rare=counts.indexOf(min);
- document.getElementById('prediction').innerText='Mais frequente: '+frequent;
- document.getElementById('analysis').innerText=
- 'Dígito mais frequente: '+frequent+
- ' ('+(max/total*100).toFixed(1)+'%). Dígito menos frequente: '+
- rare+' ('+(min/total*100).toFixed(1)+'%). Frequências históricas, sem garantia de repetição.';
-}
-
-function connect(){
- if(active)return;
- let market=document.getElementById('market').value;
- let token=document.getElementById('token').value.trim();
- ws=new WebSocket('wss://ws.derivws.com/websockets/v3?app_id=1089');
- ws.onopen=()=>{
-  active=true;
-  document.getElementById('status').innerText='Ligado à Deriv';
-  if(token)ws.send(JSON.stringify({authorize:token}));
-  ws.send(JSON.stringify({
-   ticks:market,
-   subscribe:1
-  }));
- };
- ws.onmessage=(event)=>{
-  let data=JSON.parse(event.data);
-  if(data.tick){
-   let price=data.tick.quote;
-   let digit=Number(String(price).replace('.','').slice(-1));
-   document.getElementById('price').innerText=price;
-   document.getElementById('lastDigit').innerText=digit;
-   counts[digit]++;
-   total++;
-   history.unshift(digit+' | '+price);
-   history=history.slice(0,30);
-   document.getElementById('history').innerHTML=history.join('<br>');
-   render();
-   analyze();
-  }
-  if(data.error){
-   document.getElementById('status').innerText='Erro: '+data.error.message;
-  }
- };
- ws.onerror=()=>{
-  document.getElementById('status').innerText='Erro na ligação';
- };
- ws.onclose=()=>{
-  active=false;
-  document.getElementById('status').innerText='Desconectado';
- };
-}
-
-function disconnect(){
- if(ws)ws.close();
- active=false;
- document.getElementById('status').innerText='Desconectado';
-}
-
-function clearHistory(){
- counts=Array(10).fill(0);
- total=0;
- history=[];
- render();
- analyze();
- document.getElementById('history').innerText='Histórico limpo.';
-}
-render();
-</script>
-</body>
-</html>
+const $=id=>document.getElementById(id);let ws=null,subId=null,ticks=[],closing=false;
+function digitFromQuote(q,pip){const s=Number(q).toFixed(Number(pip));const clean=s.replace('.','');return Number(clean.slice(-1));}
+function render(){const counts=Array(10).fill(0);ticks.forEach(x=>counts[x.d]++);const n=ticks.length,mx=Math.max(...counts);$('total').textContent=n;$('top').textContent=n?counts.indexOf(mx):'—';$('last').textContent=n?ticks[n-1].d:'—';$('digits').innerHTML=counts.map((c,i)=>`<div class="digit"><b>${i}</b><small>${n?(c/n*100).toFixed(0):0}%</small><div class="bar"><i style="width:${n?c/n*100:0}%"></i></div></div>`).join('');$('history').innerHTML=n?ticks.slice(-20).reverse().map(x=>`<span class="chip">${x.d}</span>`).join(''):'<span class="muted">Ainda sem ticks.</span>';}
+function state(on,msg){$('dot').className=on?'dot on':'dot';$('badge').className=on?'pill live':'pill';$('badge').textContent=on?'● LIGADO':'● DESLIGADO';$('status').textContent=msg;$('connect').disabled=on;$('stop').disabled=!on;}
+function connect(){if(ws&&ws.readyState===WebSocket.OPEN)ws.close();ticks=[];render();$('quote').textContent='—';$('time').textContent='A estabelecer ligação…';state(false,'A ligar ao servidor público da Deriv…');closing=false;
+try{ws=new WebSocket('wss://api.derivws.com/trading/v1/options/ws/public');}catch(e){state(false,'Não foi possível iniciar a ligação.');return;}
+ws.onopen=()=>{state(true,'Ligado. A pedir transmissão de ticks…');ws.send(JSON.stringify({ticks:$('symbol').value,subscribe:1,req_id:1}));};
+ws.onmessage=ev=>{let msg;try{msg=JSON.parse(ev.data)}catch(e){return;}if(msg.error){state(false,'Erro da Deriv: '+msg.error.message);return;}if(msg.msg_type==='tick'&&msg.tick){const t=msg.tick;const d=digitFromQuote(t.quote,t.pip_size);ticks.push({d,quote:t.quote,epoch:t.epoch});if(ticks.length>500)ticks.shift();$('quote').textContent=t.quote;$('time').textContent='Atualizado: '+new Date(t.epoch*1000).toLocaleTimeString('pt-PT');if(msg.subscription)subId=msg.subscription.id;render();}};
+ws.onerror=()=>{state(false,'Falha na ligação. Verifica a internet e tenta novamente.');};
+ws.onclose=()=>{if(!closing)state(false,'Ligação encerrada. Tenta conectar novamente.');else state(false,'Transmissão parada.');};}
+function stop(){closing=true;if(ws){if(ws.readyState===WebSocket.OPEN&&subId)ws.send(JSON.stringify({forget:subId}));ws.close();ws=null;}subId=null;state(false,'Transmissão parada pelo utilizador.');}
+$('connect').addEventListener('click',connect);$('stop').addEventListener('click',stop);$('symbol').addEventListener('change',()=>{if(ws&&(ws.readyState===WebSocket.OPEN||ws.readyState===WebSocket.CONNECTING)){stop();connect();}});render();
+</script></body></html>
 
