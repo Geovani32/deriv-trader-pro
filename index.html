@@ -3,189 +3,139 @@
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DERIV TRADER PRO V1</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#07111f;color:#fff;font-family:Arial,sans-serif;padding:16px}
-header{text-align:center;padding:15px 0}
-h1{color:#31c8ff;font-size:25px;margin:5px}
-.sub{color:#9aafc5;font-size:13px}
-.card{background:#111f32;border:1px solid #263b55;border-radius:13px;padding:15px;margin:12px 0}
-h3{color:#31c8ff;margin:0 0 13px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat{background:#1b2d43;padding:13px;border-radius:9px}
-.stat small{color:#a9bdd2}
-.stat strong{display:block;font-size:22px;margin-top:7px}
-select,input{width:100%;padding:12px;margin:7px 0;background:#0a1728;color:white;border:1px solid #38516e;border-radius:8px;font-size:15px}
-button{width:100%;padding:15px;border:0;border-radius:9px;background:#087ed0;color:white;font-size:17px;font-weight:bold;margin-top:10px}
-button.stop{background:#b83245}
-.digits{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
-.digit{background:#1b2d43;border-radius:8px;text-align:center;padding:10px 3px}
+body{margin:0;background:#08111f;color:white;font-family:Arial,sans-serif;padding:16px}
+header{text-align:center;color:#00e5a0}
+.panel{background:#142338;padding:16px;border-radius:14px;margin:14px 0}
+h2{font-size:17px;color:#00e5a0}
+button,select{padding:12px;border:0;border-radius:8px;font-weight:bold}
+button{background:#00d99a;color:#071a17}
+select{background:#243b55;color:white}
+.big{font-size:45px;text-align:center;color:#00e5a0;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.digit{background:#243b55;padding:12px 4px;text-align:center;border-radius:8px}
 .digit b{font-size:20px;display:block}
-.bar{height:5px;background:#31465d;border-radius:5px;margin-top:7px;overflow:hidden}
-.bar span{display:block;height:100%;background:#20c997}
-.muted{color:#9aafc5;font-size:12px}
-.signal{font-size:22px;font-weight:bold;text-align:center;padding:15px;color:#ffd166}
-#status{color:#ffd166}
-#history{font-size:13px;line-height:1.8}
+#history{display:flex;flex-wrap:wrap;gap:6px}
+.tick{background:#243b55;padding:9px;border-radius:7px}
+small{color:#a8bdd2}
 </style>
 </head>
 <body>
 <header>
-<h1>DERIV TRADER PRO</h1>
-<div class="sub">ANÁLISE INTELIGENTE • VERSÃO 1.0</div>
+<h1>DERIV TRADER PRO V1</h1>
+<p>Análise inteligente de dígitos</p>
 </header>
 
-<div class="card">
-<h3>Ligação à Deriv</h3>
-<label class="muted">ID da aplicação Deriv (App ID)</label>
-<input id="appid" type="number" placeholder="Introduza o seu App ID">
-<label class="muted">Mercado</label>
+<div class="panel">
+<h2>Ligação à Deriv</h2>
 <select id="symbol">
-<option value="R_100">Volatility 100 Index</option>
-<option value="R_75">Volatility 75 Index</option>
-<option value="R_50">Volatility 50 Index</option>
-<option value="R_25">Volatility 25 Index</option>
 <option value="R_10">Volatility 10 Index</option>
+<option value="R_25">Volatility 25 Index</option>
+<option value="R_50">Volatility 50 Index</option>
+<option value="R_75">Volatility 75 Index</option>
+<option value="R_100">Volatility 100 Index</option>
 </select>
-<div id="status">Desligado. Introduza o App ID para começar.</div>
-<button id="start">INICIAR ANÁLISE</button>
+<br><br>
+<button onclick="connect()">CONECTAR</button>
+<p id="status">Desconectado</p>
 </div>
 
-<div class="card">
-<h3>Painel de análise</h3>
-<div class="grid">
-<div class="stat"><small>Último dígito</small><strong id="last">--</strong></div>
-<div class="stat"><small>Ticks recebidos</small><strong id="total">0</strong></div>
-<div class="stat"><small>Mercado</small><strong id="market">--</strong></div>
-<div class="stat"><small>Estado</small><strong id="state">Parado</strong></div>
-</div>
+<div class="panel">
+<h2>Último dígito</h2>
+<div class="big" id="last">--</div>
+<small id="price">Aguardando ticks...</small>
 </div>
 
-<div class="card">
-<h3>Frequência dos dígitos</h3>
-<div class="digits" id="digits"></div>
+<div class="panel">
+<h2>Frequência dos dígitos</h2>
+<div class="grid" id="stats"></div>
 </div>
 
-<div class="card">
-<h3>Configuração manual</h3>
-<label class="muted">Tipo de contrato</label>
-<select id="type">
-<option value="OVER">DIGIT OVER</option>
-<option value="UNDER">DIGIT UNDER</option>
-</select>
-<label class="muted">Número de barreira</label>
-<select id="barrier">
-<option>0</option><option>1</option><option>2</option>
-<option>3</option><option>4</option><option>5</option>
-<option>6</option><option>7</option><option>8</option>
-<option>9</option>
-</select>
-<label class="muted">Valor pretendido da entrada</label>
-<input id="stake" type="number" min="0.35" step="0.01" value="1.00">
-<div class="muted">A estratégia, a barreira e o valor são escolhidos por ti. Esta versão não compra contratos.</div>
+<div class="panel">
+<h2>Histórico dos últimos 50 ticks</h2>
+<div id="history"></div>
 </div>
 
-<div class="card">
-<h3>Sinal de análise</h3>
-<div class="signal" id="signal">Aguardando ticks...</div>
-<div class="muted" id="explain">O sinal será apresentado após receber dados suficientes.</div>
-</div>
-
-<div class="card">
-<h3>Histórico de ticks</h3>
-<div id="history">Ainda sem dados.</div>
-</div>
-
-<div class="card">
-<h3>Gestão de risco</h3>
-<div class="muted">Define limites de perda e utiliza primeiro uma conta virtual. Frequências passadas não garantem resultados futuros. Não existe previsão segura dos próximos dígitos.</div>
+<div class="panel">
+<h2>Análise estatística</h2>
+<p id="analysis">Aguardando dados suficientes...</p>
+<small>As frequências passadas não garantem resultados futuros.</small>
 </div>
 
 <script>
-let socket=null, ticks=[], running=false;
-const $=id=>document.getElementById(id);
+let ws=null;
+let digits=[];
+let counts=Array(10).fill(0);
 
-function renderDigits(){
- const counts=Array(10).fill(0);
- ticks.forEach(t=>counts[t.digit]++);
- const max=Math.max(1,...counts);
- $('digits').innerHTML=counts.map((n,i)=>`
- <div class="digit"><b>${i}</b><small>${ticks.length?((n/ticks.length)*100).toFixed(1):0}%</small>
- <div class="bar"><span style="width:${n/max*100}%"></span></div></div>`).join('');
+function render(){
+document.getElementById("stats").innerHTML=
+counts.map((n,i)=>`
+<div class="digit">
+<b>${i}</b>${n}
+<small>${digits.length?
+(n/digits.length*100).toFixed(1):0}%</small>
+</div>`).join("");
+
+document.getElementById("history").innerHTML=
+digits.slice().reverse().map(d=>
+`<span class="tick">${d}</span>`).join("");
+
+if(digits.length>=10){
+let max=Math.max(...counts);
+let min=Math.min(...counts);
+let frequent=counts.indexOf(max);
+let rare=counts.indexOf(min);
+document.getElementById("analysis").innerHTML=
+"Mais frequente: <b>"+frequent+"</b> ("+max+
+" vezes).<br>Menos frequente: <b>"+rare+
+"</b> ("+min+" vezes).";
+}
 }
 
-function analyze(){
- renderDigits();
- if(!ticks.length)return;
- const last=ticks[ticks.length-1];
- $('last').textContent=last.digit;
- $('total').textContent=ticks.length;
- $('market').textContent=$('symbol').value;
- const n=Number($('barrier').value);
- const type=$('type').value;
- const sample=ticks.slice(-100);
- const wins=sample.filter(t=>type==='OVER'?t.digit>n:t.digit<n).length;
- const pct=sample.length?(wins/sample.length*100):0;
- $('signal').textContent=type==='OVER'?'DIGIT OVER':'DIGIT UNDER';
- $('explain').textContent=`Barreira ${n} • ${wins} de ${sample.length} ticks observados (${pct.toFixed(1)}%) teriam ficado acima/abaixo da barreira. Isto é estatística histórica, não previsão.`;
- $('history').textContent=ticks.slice(-12).reverse().map(t=>t.quote+' → dígito '+t.digit).join(' | ');
+function connect(){
+if(ws)ws.close();
+let symbol=document.getElementById("symbol").value;
+document.getElementById("status").textContent="A ligar...";
+ws=new WebSocket("wss://ws.derivws.com/websockets/v3?app_id=1089");
+
+ws.onopen=()=>{
+document.getElementById("status").textContent="Ligado à Deriv";
+ws.send(JSON.stringify({ticks:symbol,subscribe:1}));
+};
+
+ws.onmessage=(event)=>{
+let data=JSON.parse(event.data);
+if(data.tick){
+let quote=String(data.tick.quote);
+let decimal=quote.includes(".")?quote.split(".")[1]:"";
+let digit=Number(decimal.slice(-1)||0);
+
+digits.push(digit);
+if(digits.length>50)digits.shift();
+
+counts=Array(10).fill(0);
+digits.forEach(d=>counts[d]++);
+
+document.getElementById("last").textContent=digit;
+document.getElementById("price").textContent=
+"Preço: "+quote;
+render();
+}
+};
+
+ws.onerror=()=>{
+document.getElementById("status").textContent="Erro na ligação";
+};
+
+ws.onclose=()=>{
+document.getElementById("status").textContent="Desconectado";
+};
 }
 
-function stop(){
- running=false;
- if(socket){socket.close();socket=null}
- $('start').textContent='INICIAR ANÁLISE';
- $('start').classList.remove('stop');
- $('status').textContent='Análise parada.';
- $('state').textContent='Parado';
-}
-
-function start(){
- const appid=$('appid').value.trim();
- if(!appid){$('status').textContent='Introduza primeiro o App ID da Deriv.';return}
- ticks=[];
- $('total').textContent='0';
- $('last').textContent='--';
- $('status').textContent='A ligar à Deriv...';
- socket=new WebSocket('wss://ws.derivws.com/websockets/v3?app_id='+encodeURIComponent(appid));
- socket.onopen=()=>{
-  running=true;
-  $('status').textContent='Ligado. A receber ticks.';
-  $('state').textContent='Ativo';
-  $('start').textContent='PARAR ANÁLISE';
-  $('start').classList.add('stop');
-  socket.send(JSON.stringify({ticks:$('symbol').value,subscribe:1}));
- };
- socket.onmessage=event=>{
-  const data=JSON.parse(event.data);
-  if(data.error){$('status').textContent=data.error.message;stop();return}
-  if(data.tick){
-   const quote=Number(data.tick.quote).toFixed(data.tick.pip_size);
-   const decimals=quote.split('.')[1]||'';
-   const digit=Number(decimals.slice(-1)||quote.slice(-1));
-   ticks.push({quote,digit});
-   if(ticks.length>500)ticks.shift();
-   analyze();
-  }
- };
- socket.onerror=()=>{$('status').textContent='Erro na ligação. Verifique o App ID e a internet.'};
- socket.onclose=()=>{
-  if(running){
-   running=false;
-   $('state').textContent='Desligado';
-   $('start').textContent='INICIAR ANÁLISE';
-   $('start').classList.remove('stop');
-   $('status').textContent='Ligação encerrada.';
-  }
- };
-}
-
-$('start').onclick=()=>running?stop():start();
-$('symbol').onchange=()=>{if(running){stop();start()}};
-$('type').onchange=analyze;
-$('barrier').onchange=analyze;
+render();
 </script>
 </body>
 </html>
